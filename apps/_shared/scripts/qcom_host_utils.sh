@@ -3,7 +3,7 @@
 # Copyright (c) 2025 Qualcomm Technologies, Inc. and/or its subsidiaries.
 # SPDX-License-Identifier: BSD-3-Clause
 # ---------------------------------------------------------------------
-# Description: Qualcomm host (driver) package installation for Ubuntu devices.
+# Description: Qualcomm host (driver) package installation for Ubuntu and Arch devices.
 #
 # These packages live on the host, not in the app container: they provide the
 # Adreno/FastRPC user-space drivers that talk to the kernel.
@@ -41,7 +41,24 @@ qcom_host_libcdsprpc() {
     return 1
 }
 
+# The DSP cannot start a session without a fastrpc_shell that matches its firmware.
+# It comes with the machine's firmware package, not with fastrpc, and QNN's error
+# for it missing ("Failed to load skel") does not name it.
+_warn_if_no_dsp_shell() {
+    local dir
+    for dir in /usr/share/qcom /usr/lib/rfsa/adsp /usr/lib/dsp /vendor/dsp; do
+        if [ -d "$dir" ] && [ -n "$(find -L "$dir" -name 'fastrpc_shell*_3' -print -quit)" ]; then
+            return 0
+        fi
+    done
+    echo "::warning::No fastrpc_shell found for this machine's NPU, so models will not run on it. Install the DSP firmware package for your device (for example asus-zenbook-a16-firmware on Omarchy)." >&2
+}
+
 _install_qcom_host_pkgs() {
+    if is_arch_linux; then
+        install_apt_pkgs "${QCOM_HOST_PKGS[@]}"
+        return
+    fi
     echo "::step::Adding $QCOM_HOST_PPA"
     with_retry "apt-add-repository $QCOM_HOST_PPA" -- \
         $SUDO apt-add-repository -y "$QCOM_HOST_PPA"
@@ -52,6 +69,9 @@ _install_qcom_host_pkgs() {
 }
 
 install_qcom_host_pkgs() {
+    if is_arch_linux; then
+        _warn_if_no_dsp_shell
+    fi
     if qcom_host_libcdsprpc >/dev/null; then
         echo "::skip::Qualcomm host packages (libcdsprpc.so already installed)"
         return 0
@@ -64,8 +84,10 @@ install_qcom_host_pkgs() {
         return 1
     fi
 
+    local source_desc=" from $QCOM_HOST_PPA"
+    is_arch_linux && source_desc=""
     require_consent \
-        "Install the Qualcomm host packages ${QCOM_HOST_PKGS[*]} from $QCOM_HOST_PPA (uses sudo)" \
+        "Install the Qualcomm host packages (${QCOM_HOST_PKGS[*]} or their Arch equivalents)${source_desc} (uses sudo)" \
         -- _install_qcom_host_pkgs
 
     if ! qcom_host_libcdsprpc >/dev/null; then

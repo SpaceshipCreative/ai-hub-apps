@@ -65,6 +65,11 @@ create_venv() {
         return 0
     fi
     echo "::step::Creating virtual environment at $venv_dir"
+    if [ -z "$python_exe" ] && ! command -v "python${PYTHON_VERSION}" >/dev/null 2>&1 &&
+        command -v uv >/dev/null 2>&1; then
+        # A Python that uv manages is not necessarily on PATH.
+        python_exe="$(uv python find "$PYTHON_VERSION")"
+    fi
     "${python_exe:-python${PYTHON_VERSION}}" -m venv "${venv_args[@]}" "$venv_dir"
     echo "::done::virtual environment"
 }

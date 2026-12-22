@@ -264,7 +264,7 @@ def main(args: argparse.Namespace) -> None:
             "without the HTP."
         )
 
-    Gst.init(None)
+    Gst.init([])
 
     if args.video_gstreamer_source:
         video_source = args.video_gstreamer_source

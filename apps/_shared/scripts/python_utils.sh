@@ -9,7 +9,9 @@
 #   install_python
 #       Install the Python version given by $PYTHON_VERSION (default from
 #       versions.env) via apt. Also installs python3-venv and pip, then
-#       bootstraps uv for fast package management.
+#       bootstraps uv for fast package management. Arch Linux only packages the
+#       latest Python, so there uv itself comes from pacman and downloads the
+#       requested version.
 #
 #
 # Usage: source python_utils.sh
@@ -27,11 +29,27 @@ source "$_PYTHON_UTILS_DIR/retry.sh"
 # uv is the last thing _install_python does, so its presence for this interpreter
 # means the whole install completed.
 _python_installed() {
+    if is_arch_linux; then
+        command -v uv >/dev/null 2>&1 && command -v wget >/dev/null 2>&1 &&
+            command -v diff >/dev/null 2>&1 &&
+            uv python find "$PYTHON_VERSION" >/dev/null 2>&1
+        return
+    fi
     "python${PYTHON_VERSION}" -m uv --version >/dev/null 2>&1
 }
 
 _install_python() {
     local ver="${PYTHON_VERSION}"
+
+    if is_arch_linux; then
+        # wget and diffutils: used by the apps' run and test scripts. Ubuntu has
+        # them by default.
+        install_apt_pkgs uv wget diffutils
+        echo "::step::Installing Python ${ver} with uv"
+        with_retry "uv python install ${ver}" -- uv python install "$ver"
+        echo "::done::Python ${ver}"
+        return
+    fi
 
     echo "::step::Adding deadsnakes PPA for python${ver}"
     install_apt_pkg software-properties-common
@@ -54,6 +72,6 @@ install_python() {
         echo "::skip::Python ${PYTHON_VERSION} already installed"
         return 0
     fi
-    require_consent "Install Python ${PYTHON_VERSION} and dependencies via apt (uses sudo)" \
+    require_consent "Install Python ${PYTHON_VERSION} and dependencies (uses sudo)" \
         -- _install_python "$@"
 }

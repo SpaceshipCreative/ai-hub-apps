@@ -92,7 +92,7 @@ All shared scripts live in `apps/_shared/scripts/`. Each utility script auto-loa
 
 | Script | Functions | Description |
 |--------|-----------|-------------|
-| `apt_utils.sh` | `install_apt_pkg <pkg> [args]` | Install an apt package (idempotent) |
+| `apt_utils.sh` | `install_apt_pkg <pkg> [args]` | Install a system package by its Ubuntu name (idempotent); on Arch Linux, `arch_utils.sh` translates it |
 | `python_utils.sh` | `install_python` | Install `python$PYTHON_VERSION` + venv, dev headers, uv |
 | `pip_utils.sh` | `install_pip_deps <req_file> [venv_dir]` | Create `.venv` and install requirements via uv |
 

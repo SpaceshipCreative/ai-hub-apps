@@ -10,9 +10,12 @@
 # installed, so this lets the same scripts run in containers and on a host.
 # Source this before any privileged commands.
 #
+# A SUDO already set in the environment is kept, so a desktop without sudo rights
+# in the terminal can use a graphical prompt instead: SUDO=pkexec ./launch.sh
+#
 # Usage: source sudo.sh
 # ---------------------------------------------------------------------
-export SUDO=""
-if [ "$(id -u)" -ne 0 ] && command -v sudo >/dev/null 2>&1; then
+export SUDO="${SUDO:-}"
+if [ -z "$SUDO" ] && [ "$(id -u)" -ne 0 ] && command -v sudo >/dev/null 2>&1; then
     SUDO="sudo"
 fi

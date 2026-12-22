@@ -15,8 +15,7 @@ source ../_shared/scripts/qairt_utils.sh
 install_python
 install_qairt
 
-$SUDO apt-add-repository -y ppa:ubuntu-qcom-iot/qcom-ppa
-$SUDO apt-get update -q
+add_apt_repo ppa:ubuntu-qcom-iot/qcom-ppa
 
 install_apt_pkg unzip
 

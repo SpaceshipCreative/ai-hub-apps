@@ -16,6 +16,7 @@ _QUERYCAP_FORMAT = "16s32s32sIII12x"
 _V4L2_CAP_VIDEO_CAPTURE = 0x00000001
 _V4L2_CAP_VIDEO_CAPTURE_MPLANE = 0x00001000
 _V4L2_CAP_DEVICE_CAPS = 0x80000000
+_V4L2_CAP_IO_MC = 0x20000000
 
 
 def get_default_audio_device() -> int:
@@ -119,6 +120,10 @@ def get_default_video_device() -> str:
             capabilities = _node_capabilities(path)
         except OSError:
             # Not a queryable V4L2 node, or we cannot open it; try the next one.
+            continue
+        # Raw image-sensor nodes (e.g. qcom-camss on Snapdragon laptops) capture only
+        # once a media pipeline is configured, so they cannot be opened directly.
+        if capabilities & _V4L2_CAP_IO_MC:
             continue
         if capabilities & (_V4L2_CAP_VIDEO_CAPTURE | _V4L2_CAP_VIDEO_CAPTURE_MPLANE):
             return path

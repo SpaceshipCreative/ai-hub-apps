@@ -14,7 +14,8 @@ Sourced by app install/test scripts and the generated build/launch scripts, neve
 | [`adb_utils.ps1`](scripts/adb_utils.ps1) | PowerShell version of adb_utils.sh. |
 | [`adb_utils.sh`](scripts/adb_utils.sh) | adb helpers for the generated Android launch.sh. |
 | [`android_utils.sh`](scripts/android_utils.sh) | Android build toolchain installation utilities. |
-| [`apt_utils.sh`](scripts/apt_utils.sh) | Ubuntu/Linux apt package installation utilities. |
+| [`apt_utils.sh`](scripts/apt_utils.sh) | Linux system package installation utilities. |
+| [`arch_utils.sh`](scripts/arch_utils.sh) | Arch Linux (and Omarchy) backend for apt_utils.sh. |
 | [`docker_utils.ps1`](scripts/docker_utils.ps1) | PowerShell version of docker_utils.sh. |
 | [`docker_utils.sh`](scripts/docker_utils.sh) | Docker helpers for the generated build and launch scripts. |
 | [`exit_codes.ps1`](scripts/exit_codes.ps1) | PowerShell version of exit_codes.sh. |
@@ -31,7 +32,7 @@ Sourced by app install/test scripts and the generated build/launch scripts, neve
 | [`python_utils.sh`](scripts/python_utils.sh) | Ubuntu/Linux Python installation utilities. |
 | [`qairt_utils.ps1`](scripts/qairt_utils.ps1) | PowerShell version of qairt_utils.sh. |
 | [`qairt_utils.sh`](scripts/qairt_utils.sh) | Ubuntu/Linux QAIRT SDK installation utilities. |
-| [`qcom_host_utils.sh`](scripts/qcom_host_utils.sh) | Qualcomm host (driver) package installation for Ubuntu devices. |
+| [`qcom_host_utils.sh`](scripts/qcom_host_utils.sh) | Qualcomm host (driver) package installation for Ubuntu and Arch devices. |
 | [`retry.ps1`](scripts/retry.ps1) | PowerShell version of retry.sh. |
 | [`retry.sh`](scripts/retry.sh) | Retry wrapper for flaky commands. |
 | [`runtime_utils.ps1`](scripts/runtime_utils.ps1) | PowerShell version of runtime_utils.sh. |
@@ -56,7 +57,7 @@ Sourced by app install/test scripts and the generated build/launch scripts, neve
 | [`qai_hub_apps_utils/imsdk.py`](python/qai_hub_apps_utils/imsdk.py) |  | Building blocks for IMSDK (``qimsdk``) GStreamer apps. |
 | [`qai_hub_apps_utils/input_devices.py`](python/qai_hub_apps_utils/input_devices.py) | `[input_devices]` | Helpers for selecting live capture devices on the host. |
 | [`qai_hub_apps_utils/onnxruntime_qnn.py`](python/qai_hub_apps_utils/onnxruntime_qnn.py) | `[onnxruntime_qnn]` | Shared helpers for running ONNX models via the ONNX Runtime QNN Execution Provider. |
-| [`qai_hub_apps_utils/platform.py`](python/qai_hub_apps_utils/platform.py) | `[platform]` | Access the target device that ``qai-hub-apps run`` configured for this run. |
+| [`qai_hub_apps_utils/platform.py`](python/qai_hub_apps_utils/platform.py) | `[platform]` | Access the device this run targets. |
 | [`qai_hub_apps_utils/quantization.py`](python/qai_hub_apps_utils/quantization.py) | `[quantization]` | Quantize and dequantize tensors with zero points and scales. |
 | [`qai_hub_apps_utils/tensor_shapes.py`](python/qai_hub_apps_utils/tensor_shapes.py) | `[tensor_shapes]` | Read the dimensions of model input tensors from their shapes. |
 | [`qai_hub_apps_utils/webui.py`](python/qai_hub_apps_utils/webui.py) | `[webui]` | Shared Flask-based live-video web UI for Ubuntu-py apps. |

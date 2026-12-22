@@ -6,7 +6,7 @@ APP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 export QAIHA_APP_ROOT="$APP_DIR"
 cd "$APP_DIR"
 
-USE_DOCKER=1
+USE_DOCKER=""
 CLEAN=0
 RUN_TEST=0
 APP_ARGS=()
@@ -31,6 +31,18 @@ STAMP_FILES=({{ runtime_stamp_files | join(" ") }})
 # The Adreno/FastRPC drivers live on the host, so they are installed here
 # rather than in install_runtime.sh, which the docker path runs in the container.
 source ../_shared/scripts/qcom_host_utils.sh
+
+# The container mounts the host's libcdsprpc.so, and one built for Arch needs
+# libraries the Ubuntu image does not have. Run natively there.
+if is_arch_linux; then
+    if [ "$USE_DOCKER" = 1 ]; then
+        echo "::error::--docker is not supported on Arch Linux. Run without it." >&2
+        exit 2
+    fi
+    USE_DOCKER=0
+fi
+USE_DOCKER="${USE_DOCKER:-1}"
+
 install_qcom_host_pkgs
 
 if [ "$USE_DOCKER" -eq 0 ]; then
@@ -87,7 +99,7 @@ echo "::done::Docker image"
 # Environment evaluated per exec, never baked into the container: the
 # QAI_HUB_APPS_* device variables change with --device, so a container created
 # for one device would otherwise report that device forever.
-exec_env_args=(-e "QAIHA_APP_ROOT=/app" -e "QAIHA_VENV_OVERRIDE=$CONTAINER_VENV_DIR")
+exec_env_args=(-e "QAIHA_APP_ROOT=/app" -e "QAIHA_VENV_OVERRIDE=$CONTAINER_VENV_DIR" -e "QAIRT_ROOT=$QAIRT_ROOT")
 for var in "${!QAI_HUB_APPS_@}"; do
     exec_env_args+=(-e "$var=${!var}")
 done

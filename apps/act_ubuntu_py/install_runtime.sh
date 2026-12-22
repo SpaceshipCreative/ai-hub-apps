@@ -15,8 +15,7 @@ source ../_shared/scripts/qairt_utils.sh
 install_python
 install_qairt
 
-$SUDO apt-add-repository -y ppa:ubuntu-qcom-iot/qcom-ppa
-$SUDO apt-get update -q
+add_apt_repo ppa:ubuntu-qcom-iot/qcom-ppa
 
 # libegl1 + libgles2: MuJoCo renders headless through EGL.
 # libegl-mesa0 + libgl1-mesa-dri: Mesa's EGL vendor and drivers (freedreno,

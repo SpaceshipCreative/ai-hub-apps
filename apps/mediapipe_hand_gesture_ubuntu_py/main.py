@@ -382,7 +382,7 @@ def main(args: argparse.Namespace) -> None:
             "Pass it with --hexagon-version <e.g. v73>."
         )
 
-    Gst.init(None)
+    Gst.init([])
 
     if args.video_gstreamer_source:
         video_source = args.video_gstreamer_source

@@ -20,6 +20,7 @@ With this repository, you can...
 * Android 11 Red Velvet Cake & Newer, API v30+
 * Windows 11
 * Ubuntu 24.04+
+* Arch Linux and Omarchy on 64-bit ARM, for the Ubuntu apps ([instructions](ARCH.md))
 
 ### Supported compute units
 * CPU, GPU, NPU (includes [hexagon HTP](https://developer.qualcomm.com/hardware/qualcomm-innovators-development-kit/ai-resources-overview/ai-hardware-cores-accelerators))

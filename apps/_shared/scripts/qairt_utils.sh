@@ -23,7 +23,8 @@ source "$_QAIRT_UTILS_DIR/interactive.sh"
 # shellcheck disable=SC1091
 source "$_QAIRT_UTILS_DIR/retry.sh"
 
-QAIRT_ROOT="/opt/qcom/aistack/qairt"
+# Set QAIRT_ROOT to use SDKs kept elsewhere; it must hold <full version>/.
+QAIRT_ROOT="${QAIRT_ROOT:-/opt/qcom/aistack/qairt}"
 QAIRT_PATH="${QAIRT_ROOT}/${QAIRT_SDK_FULL_VERSION}"
 export QAIRT_ROOT QAIRT_PATH
 
@@ -32,12 +33,16 @@ _qairt_installed() {
 }
 
 _install_qairt() {
-    with_retry "apt-get update" -- $SUDO apt-get update -q
-    install_apt_pkg unzip
+    if ! is_arch_linux; then
+        with_retry "apt-get update" -- $SUDO apt-get update -q
+    fi
+    install_apt_pkgs unzip wget
 
     local url="https://softwarecenter.qualcomm.com/api/download/software/sdks/Qualcomm_AI_Runtime_Community/All/${QAIRT_SDK_FULL_VERSION}/v${QAIRT_SDK_FULL_VERSION}.zip"
+    # The archive and its contents are several GB, and /tmp is often held in RAM.
+    local tmp_base="${TMPDIR:-/var/tmp}"
     local tmp_zip
-    tmp_zip="$(mktemp --suffix=.zip)"
+    tmp_zip="$(mktemp -p "$tmp_base" --suffix=.zip)"
 
     echo "::step::Downloading QAIRT SDK ${QAIRT_SDK_FULL_VERSION}"
     echo "   URL: $url"
@@ -46,7 +51,7 @@ _install_qairt() {
 
     echo "::step::Extracting QAIRT SDK"
     local tmp_dir
-    tmp_dir="$(mktemp -d)"
+    tmp_dir="$(mktemp -d -p "$tmp_base")"
     unzip -q "$tmp_zip" -d "$tmp_dir"
     rm "$tmp_zip"
 
